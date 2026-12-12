@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>BG SIAM • Royal Gold HUD</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #040301;
+            font-family: 'Orbitron', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        #bgSiteFrame {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+            z-index: 1;
+            display: block;
+            background: #060606;
+        }
+
+        /* Draggable Compact HUD */
+        #draggableHudWrap {
+            position: fixed;
+            top: 8px;
+            left: 50%;
+            transform: translate3d(-50%, 0, 0);
+            width: 88%;
+            max-width: 470px;
+            z-index: 99999;
+            user-select: none;
+            touch-action: none;
+            cursor: grab;
+        }
+
+        #draggableHudWrap:active {
+            cursor: grabbing;
+        }
+
+        /* Fresh Metallic Bevel Frame */
+        .hud-frame {
+            position: relative;
+            width: 100%;
+            border-radius: 16px;
+            border: 1.8px solid #f4c842;
+            background:
+                linear-gradient(135deg, rgba(255, 215, 70, 0.14) 0%, transparent 40%, rgba(212, 155, 25, 0.12) 100%),
+                linear-gradient(180deg, #1b1203 0%, #070501 52%, #150d02 100%);
+            box-shadow:
+                0 10px 24px rgba(0, 0, 0, 0.92),
+                0 0 18px rgba(244, 200, 66, 0.32),
+                inset 0 1px 0 rgba(255, 248, 205, 0.5),
+                inset 0 -1px 0 rgba(130, 82, 0, 0.7);
+            padding: 7px 10px 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4.5px;
+        }
+
+        /* Top Header: Crown + Wings + BG SIAM */
+        .top-brand-area {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .top-crown-icon {
+            width: clamp(24px, 5vw, 36px);
+            height: auto;
+            margin-bottom: -4px;
+            z-index: 4;
+            filter: drop-shadow(0 2px 5px rgba(255, 200, 30, 0.65));
+        }
+
+        .wings-banner-row {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .wing-feather {
+            width: clamp(34px, 9vw, 76px);
+            height: clamp(22px, 5vw, 38px);
+            flex-shrink: 0;
+            filter: drop-shadow(0 2px 6px rgba(255, 190, 20, 0.5));
+        }
+
+        .wing-feather.right-wing {
+            transform: scaleX(-1);
+        }
+
+        .brand-title-plate {
+            padding: 2.5px 14px;
+            border: 1.6px solid #f6ce52;
+            border-radius: 6px;
+            background: linear-gradient(180deg, #2b1b04 0%, #0b0701 100%);
+            box-shadow:
+                0 0 12px rgba(246, 206, 82, 0.42),
+                inset 0 1px 0 rgba(255, 250, 210, 0.5);
+            z-index: 3;
+        }
+
+        .brand-title-text {
+            font-size: clamp(13px, 3.3vw, 22px);
+            font-weight: 900;
+            font-style: italic;
+            letter-spacing: 1.2px;
+            white-space: nowrap;
+            background: linear-gradient(180deg, #ffffff 8%, #e2e8f0 45%, #ffd859 54%, #c97a00 96%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 1.5px 1px #000);
+        }
+
+        /* 30S Timer Hexagon */
+        .timer-hex-bar {
+            width: 68%;
+            max-width: 230px;
+            padding: 2.5px 12px;
+            border: 1.6px solid #f6ce52;
+            clip-path: polygon(8% 0%, 92% 0%, 100% 50%, 92% 100%, 8% 100%, 0% 50%);
+            background: linear-gradient(180deg, #2f1d04 0%, #0b0701 100%);
+            box-shadow:
+                0 0 12px rgba(246, 206, 82, 0.36),
+                inset 0 1px 0 rgba(255, 245, 190, 0.38);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+        }
+
+        .timer-digits-3d {
+            font-size: clamp(15px, 3.8vw, 24px);
+            font-weight: 900;
+            font-style: italic;
+            letter-spacing: 0.8px;
+            background: linear-gradient(180deg, #fffbe0 10%, #ffd859 52%, #b86b00 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 1.5px 1px #000);
+        }
+
+        /* BIG / SMALL Side-by-Side Hexagon Panels */
+        .big-small-row {
+            width: 96%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+        }
+
+        .hex-btn-panel {
+            padding: 4px 8px;
+            border: 1.6px solid #f6ce52;
+            clip-path: polygon(8% 0%, 92% 0%, 100% 50%, 92% 100%, 8% 100%, 0% 50%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 3px 10px rgba(0, 0, 0, 0.8);
+        }
+
+        .hex-btn-panel .silver-word {
+            font-size: clamp(12.5px, 3.2vw, 20px);
+            font-weight: 900;
+            font-style: italic;
+            letter-spacing: 0.8px;
+            background: linear-gradient(180deg, #ffffff 12%, #e2e8f0 55%, #94a3b8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 1.5px 1px #000);
+        }
+
+        .hex-btn-panel.big-panel.active {
+            background: linear-gradient(180deg, #0a632e 0%, #042412 100%);
+            border-color: #4ade80;
+            box-shadow: 0 0 15px rgba(34, 197, 94, 0.65), inset 0 1px 0 rgba(134, 239, 172, 0.55);
+        }
+
+        .hex-btn-panel.small-panel.active {
+            background: linear-gradient(180deg, #751111 0%, #290505 100%);
+            border-color: #f87171;
+            box-shadow: 0 0 15px rgba(239, 68, 68, 0.65), inset 0 1px 0 rgba(252, 165, 165, 0.55);
+        }
+
+        .hex-btn-panel.inactive {
+            background: #080706;
+            border-color: #42320d;
+            opacity: 0.35;
+            box-shadow: inset 0 0 10px #000;
+        }
+
+        .hex-btn-panel.inactive .silver-word {
+            background: none;
+            -webkit-text-fill-color: #4b5563;
+            color: #4b5563;
+        }
+
+        /* Period Number Box */
+        .period-hex-footer {
+            width: 82%;
+            max-width: 340px;
+            padding: 3.5px 10px;
+            border: 1.6px solid #f6ce52;
+            clip-path: polygon(6% 0%, 94% 0%, 100% 50%, 94% 100%, 6% 100%, 0% 50%);
+            background: linear-gradient(180deg, #241703 0%, #080501 100%);
+            box-shadow:
+                0 0 12px rgba(246, 206, 82, 0.36),
+                inset 0 1px 0 rgba(255, 245, 190, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+
+        .period-silver-lbl {
+            font-size: clamp(10.5px, 2.5vw, 15px);
+            font-weight: 800;
+            font-style: italic;
+            background: linear-gradient(180deg, #ffffff 15%, #cbd5e1 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .period-gold-num {
+            font-size: clamp(12px, 3vw, 18px);
+            font-weight: 900;
+            font-style: italic;
+            color: #ffd859;
+            text-shadow: 0 0 8px rgba(255, 200, 30, 0.7);
+        }
+    </style>
+</head>
+<body>
+
+    <iframe id="bgSiteFrame" src="https://dkwin0.com/#/register?invitationCode=153412260157" title="DKWIN"></iframe>
+
+    <svg width="0" height="0" style="position:absolute;">
+        <defs>
+            <linearGradient id="wingGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#fff8c4"/>
+                <stop offset="40%" stop-color="#ffd24c"/>
+                <stop offset="78%" stop-color="#c97a00"/>
+                <stop offset="100%" stop-color="#6e3b00"/>
+            </linearGradient>
+            <linearGradient id="crownGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#fff5b8"/>
+                <stop offset="50%" stop-color="#f5c23b"/>
+                <stop offset="100%" stop-color="#9e5800"/>
+            </linearGradient>
+        </defs>
+    </svg>
+
+    <div id="draggableHudWrap">
+        <div class="hud-frame">
+            <div class="top-brand-area">
+                <svg class="top-crown-icon" viewBox="0 0 64 38">
+                    <path d="M8 28 L3 10 L17 19 L32 5 L47 19 L61 10 L56 28 Z" fill="url(#crownGoldGrad)" stroke="#4a2800" stroke-width="1.5"/>
+                    <rect x="8" y="29" width="48" height="5" rx="2" fill="url(#wingGoldGrad)" stroke="#4a2800" stroke-width="1.2"/>
+                    <circle cx="32" cy="18" r="2.8" fill="#e2e8f0" stroke="#4a2800" stroke-width="1"/>
+                </svg>
+
+                <div class="wings-banner-row">
+                    <svg class="wing-feather" viewBox="0 0 120 60">
+                        <path d="M116 48 C84 46, 52 34, 6 6 C24 24, 46 34, 76 40 C44 38, 22 30, 8 18 C30 36, 62 48, 116 52 Z" fill="url(#wingGoldGrad)" stroke="#5c3300" stroke-width="1.2"/>
+                        <path d="M114 38 C86 34, 60 22, 22 4 C40 18, 62 28, 92 34 Z" fill="url(#crownGoldGrad)" opacity="0.88"/>
+                    </svg>
+
+                    <div class="brand-title-plate">
+                        <span class="brand-title-text">BG SIAM</span>
+                    </div>
+
+                    <svg class="wing-feather right-wing" viewBox="0 0 120 60">
+                        <path d="M116 48 C84 46, 52 34, 6 6 C24 24, 46 34, 76 40 C44 38, 22 30, 8 18 C30 36, 62 48, 116 52 Z" fill="url(#wingGoldGrad)" stroke="#5c3300" stroke-width="1.2"/>
+                        <path d="M114 38 C86 34, 60 22, 22 4 C40 18, 62 28, 92 34 Z" fill="url(#crownGoldGrad)" opacity="0.88"/>
+                    </svg>
+                </div>
+            </div>
+
+            <div class="timer-hex-bar">
+                <svg width="20" height="20" viewBox="0 0 28 28" fill="none" stroke="#ffd859" stroke-width="2.3">
+                    <circle cx="14" cy="15" r="9.5"/>
+                    <path d="M14 10v5l3.2 3.2M10.5 3h7M14 3v2.5"/>
+                </svg>
+                <span class="timer-digits-3d" id="timer30s">30S</span>
+            </div>
+
+            <div class="big-small-row">
+                <div class="hex-btn-panel big-panel active" id="bigPanel">
+                    <svg width="20" height="17" viewBox="0 0 28 24">
+                        <rect x="2" y="14" width="4" height="7" fill="#22c55e"/>
+                        <rect x="8" y="10" width="4" height="11" fill="#22c55e"/>
+                        <rect x="14" y="6" width="4" height="15" fill="#22c55e"/>
+                        <path d="M3 12 L11 6 L16 10 L25 3 M20 3 L25 3 L25 8" stroke="#4ade80" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span class="silver-word">BIG</span>
+                </div>
+
+                <div class="hex-btn-panel small-panel inactive" id="smallPanel">
+                    <svg width="20" height="17" viewBox="0 0 28 24">
+                        <rect x="2" y="6" width="4" height="15" fill="#ef4444"/>
+                        <rect x="8" y="10" width="4" height="11" fill="#ef4444"/>
+                        <rect x="14" y="14" width="4" height="7" fill="#ef4444"/>
+                        <path d="M3 4 L11 11 L16 7 L25 17 M20 17 L25 17 L25 12" stroke="#f87171" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span class="silver-word">SMALL</span>
+                </div>
+            </div>
+
+            <div class="period-hex-footer">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#ffd859" stroke-width="2.1">
+                    <rect x="3" y="4" width="18" height="18" rx="2"/>
+                    <path d="M16 2v4M8 2v4M3 10h18"/>
+                    <rect x="7" y="13" width="3" height="3" fill="#ffd859"/>
+                    <rect x="12" y="13" width="3" height="3" fill="#ffd859"/>
+                    <rect x="7" y="17" width="3" height="3" fill="#ffd859"/>
+                </svg>
+                <span class="period-silver-lbl" id="periodPrefix">Period :</span>
+                <span class="period-gold-num" id="periodNum">51485</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function getPeriod() {
+            const r = await fetch('https://draw.ar-lottery01.com/WinGo/WinGo_30S/GetHistoryIssuePage.json?pageNo=1&pageSize=1');
+            const d = await r.json();
+            return (BigInt(d.data.list[0].issueNumber) + 1n).toString();
+        }
+
+        // ১. বর্তমান/সর্বশেষ পিরিয়ডের শেষ অঙ্ক + আগের পিরিয়ডের রেজাল্ট নাম্বার যোগ করা হয়
+        // ২. যোগফল 10, 20, 30, 40, 50, 60, 70, 80, 90, 100 বা দুই অঙ্কের হলে প্রথম অঙ্ক ধরা হয়
+        // ৩. চূড়ান্ত সংখ্যা 0-4 হলে SMALL, 5-9 হলে BIG
+        // ৪. শুধু রেফারেন্স মার্কেটের একদম প্রথম নাম্বার (list[0].number) ঠিক 0 হলে ওই ১ পিরিয়ড SKIP হবে
+        function extractFirstDigit(val) {
+            const digitsOnly = String(val).replace(/\D/g, '');
+            if (!digitsOnly) return 0;
+            return Number(digitsOnly.charAt(0));
+        }
+
+        function getSignalFromLogic(marketList, currentPeriod) {
+            const list = Array.isArray(marketList) ? marketList : [];
+            const topItem = list[0] || {};
+            const prevItem = list[1] || list[0] || {};
+
+            const topNum = Number(topItem.number);
+            if (!Number.isNaN(topNum) && topNum === 0) {
+                return { signal: 'SKIP', reason: 'TOP MARKET NUMBER IS ZERO' };
+            }
+
+            const prevNumRaw = Number(prevItem.number);
+            const prevNum = Number.isNaN(prevNumRaw) ? 0 : prevNumRaw;
+
+            const lastChar = String(currentPeriod).slice(-1);
+            const lastDigit = /^\d$/.test(lastChar) ? Number(lastChar) : 0;
+
+            let combined = lastDigit + prevNum;
+
+            // যেমন 50, 20, 10, 30... বা কোনো দুই/তিন অঙ্কের সংখ্যা হলে প্রথম অঙ্ক নেওয়া হবে
+            if (combined >= 10 || combined % 10 === 0) {
+                combined = extractFirstDigit(combined);
+            }
+
+            const finalDigit = extractFirstDigit(combined);
+            return {
+                signal: finalDigit >= 5 ? 'BIG' : 'SMALL',
+                reason: `last:${lastDigit} + prev:${prevNum} -> ${finalDigit}`
+            };
+        }
+
+        (function() {
+            const hudWrap = document.getElementById('draggableHudWrap');
+            const timer30s = document.getElementById('timer30s');
+            const bigPanel = document.getElementById('bigPanel');
+            const smallPanel = document.getElementById('smallPanel');
+            const periodPrefix = document.getElementById('periodPrefix');
+            const periodNum = document.getElementById('periodNum');
+
+            let lastSec = -1;
+
+            function applySignal(res) {
+                if (res.signal === 'SKIP') {
+                    bigPanel.className = 'hex-btn-panel big-panel inactive';
+                    smallPanel.className = 'hex-btn-panel small-panel inactive';
+                    periodPrefix.textContent = 'SKIP :';
+                } else if (res.signal === 'BIG') {
+                    bigPanel.className = 'hex-btn-panel big-panel active';
+                    smallPanel.className = 'hex-btn-panel small-panel inactive';
+                    periodPrefix.textContent = 'Period :';
+                } else {
+                    bigPanel.className = 'hex-btn-panel big-panel inactive';
+                    smallPanel.className = 'hex-btn-panel small-panel active';
+                    periodPrefix.textContent = 'Period :';
+                }
+            }
+
+            async function refreshLiveData() {
+                try {
+                    const currentP = await getPeriod();
+                    periodNum.textContent = currentP.slice(-5);
+
+                    const rHist = await fetch(`https://draw.ar-lottery01.com/WinGo/WinGo_30S/GetHistoryIssuePage.json?pageNo=1&pageSize=10&t=${Date.now()}`);
+                    const dHist = await rHist.json();
+                    const list = dHist?.data?.list || [];
+
+                    applySignal(getSignalFromLogic(list, currentP));
+                } catch (e) {}
+            }
+
+            let isDragging = false, startX = 0, startY = 0, baseX = 0, baseY = 0;
+
+            hudWrap.addEventListener('pointerdown', e => {
+                isDragging = true;
+                const rect = hudWrap.getBoundingClientRect();
+                baseX = rect.left;
+                baseY = rect.top;
+                startX = e.clientX;
+                startY = e.clientY;
+                hudWrap.style.left = baseX + 'px';
+                hudWrap.style.top = baseY + 'px';
+                hudWrap.style.transform = 'translate3d(0, 0, 0)';
+                hudWrap.setPointerCapture(e.pointerId);
+            });
+
+            hudWrap.addEventListener('pointermove', e => {
+                if (!isDragging) return;
+                const nextX = Math.max(0, Math.min(window.innerWidth - hudWrap.offsetWidth, baseX + (e.clientX - startX)));
+                const nextY = Math.max(0, Math.min(window.innerHeight - hudWrap.offsetHeight, baseY + (e.clientY - startY)));
+                hudWrap.style.left = nextX + 'px';
+                hudWrap.style.top = nextY + 'px';
+            });
+
+            const endDrag = () => { isDragging = false; };
+            hudWrap.addEventListener('pointerup', endDrag);
+            hudWrap.addEventListener('pointercancel', endDrag);
+
+            setInterval(() => {
+                const now = new Date();
+                const utcMidnight = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 0, 0, 0);
+                const left = 30 - (Math.floor((Date.now() - utcMidnight) / 1000) % 30);
+                if (left !== lastSec) {
+                    lastSec = left;
+                    timer30s.textContent = `${left}S`;
+                    if (left === 30 || left % 3 === 0) {
+                        refreshLiveData();
+                    }
+                }
+            }, 250);
+
+            refreshLiveData();
+        })();
+    </script>
+</body>
+</html>
